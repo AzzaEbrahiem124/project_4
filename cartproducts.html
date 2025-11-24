@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cart Products</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/all.css">
+    <style>
+        body {
+            font-family: "Poppins", sans-serif;
+            padding: 20px;
+        }
+
+        header {
+            width: 100%;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 60px;
+            padding: 0 20px;
+        }
+
+        .logo_main {
+            height: 60px;
+        }
+
+        h2 {
+            margin-top: 50px;
+            text-align:center;
+
+            font-size:50px;
+        }
+
+        .products-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .product-card {
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            padding: 10px;
+            width: 350px;
+            height:350px;
+            text-align: center;
+        }
+
+            .product-card img {
+                width: 150px;
+                height:200px;
+                object-fit: cover;
+            }
+
+        .quantity-control {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+            .quantity-control button {
+                padding: 5px 10px;
+                cursor: pointer;
+                border: none;
+                background-color: #007bff;
+                color: white;
+                border-radius: 4px;
+            }
+
+                .quantity-control button:hover {
+                    background-color: #0056b3;
+                }
+
+        .total-price {
+            margin-top: 50px;
+            margin-bottom: 20px;
+            font-size: 30px;
+            font-weight: bold;
+            text-align: center;
+            font-family: 'Baskerville Old Face';
+        }
+        button.remove {
+            background-color: crimson;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+            width:200px;
+            height:30px;
+        }
+
+            button.remove:hover {
+                background-color: darkred;
+                transform: scale(1.05);
+            }
+        .title{
+            font-size:50px;
+            text-align:center;
+            text-transform:capitalize;
+            color:black;
+        }
+        .line{
+            width:190px;
+            height:4px;
+            background-color:red;
+            margin:auto;
+
+margin-bottom:40px;
+        }
+
+        .favorites-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-top: 20px;
+    justify-content: center;
+}
+
+.fav-card {
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    padding: 10px;
+    width: 350px;
+    height:350px;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.fav-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+        .fav-card img {
+            width: 200px;
+            height: 250px;
+            
+            object-fit: cover;
+            border-radius: 4px;
+        }
+
+.fav-name {
+    font-weight: bold;
+    margin-top: 8px;
+    font-size: 20px;
+    color: #333;
+}
+
+.fav-price {
+    color: #555;
+    margin-top: 8px;
+    font-size: 20px;
+}
+
+.remove-fav {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    background-color: crimson;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 25px;
+    height: 25px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 20px;
+    line-height: 25px;
+    transition: background-color 0.2s, transform 0.2s;
+}
+
+.remove-fav:hover {
+    background-color: darkred;
+    transform: scale(1.1);
+}
+
+    </style>
+</head>
+<body>
+
+    <header>
+
+        <a href="#" class="logo">
+            <img src="images/l2.jpg" alt="EC" class="logo_main" />
+        </a>
+
+        <div class="auth-buttons">
+            <a href="login.html" class="login-btn">Login</a>
+            <a href="register.html" class="register-btn">Register</a>
+        </div>
+
+        <ul id="user_info">
+            <li><a href="#" id="user"></a></li>
+            <li class="shopping_card">
+                <i class="fas fa-cart-arrow-down"></i>
+                <span class="badge">0</span>
+
+            </li>
+
+            <li><button id="logout" class="logout-btn">Log Out</button></li>
+
+        </ul>
+
+    </header>
+
+    <h2>Your Selected Products</h2>
+    <div class="products-list" id="productsList"></div>
+    <div class="total-price" id="totalPrice"></div>
+    <hr />
+    <h2 class="title ">favorite items</h2>
+    <p class="line"></p>
+
+   
+    <div id="favoritesList" style="display: flex; gap: 20px; flex-wrap: wrap; justify-content: center;">
+    </div>
+
+
+
+
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", () => {
+
+            let savedUser = JSON.parse(localStorage.getItem("user"));
+            let isLoggedIn = localStorage.getItem("isLoggedIn") === "true";
+
+            const userInfo = document.querySelector("#user_info");
+            const userD = document.querySelector("#user");
+            const links = document.querySelector(".auth-buttons");
+
+            if (savedUser && isLoggedIn) {
+                links.style.display = "none";
+                userInfo.style.display = "flex";
+                userD.innerHTML = savedUser.fname;
+            } else {
+                links.style.display = "flex";
+                userInfo.style.display = "none";
+            }
+
+        });
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const productsList = document.getElementById("productsList");
+            const totalPriceDiv = document.getElementById("totalPrice");
+            
+            const cartBadge = document.querySelector(".shopping_card .badge");
+
+
+            let cartItems = JSON.parse(localStorage.getItem("cart")) || {};
+
+            function updateUI() {
+                productsList.innerHTML = "";
+                let total = 0;
+                let totalCount = 0;
+
+                for (const name in cartItems) {
+                    const item = cartItems[name];
+                    total += item.price * item.quantity;
+                    totalCount += item.quantity;
+
+                    const div = document.createElement("div");
+                    div.className = "product-card";
+                    div.innerHTML = `
+                                                <img src="${item.image}" alt="${name}">
+                                                <h3>${name}</h3>
+                                                <p>Price: $${item.price}</p>
+                                                <p>Quantity: ${item.quantity}</p>
+                                                <p>Subtotal: $${item.price * item.quantity}</p>
+                                                <div class="quantity-control">
+                                                    <button class="increase">+</button>
+                                                    <button class="decrease">-</button>
+                                                    <button class="remove">Remove from Cart</button>
+
+                                                </div>
+                                            `;
+
+                    div.querySelector(".increase").addEventListener("click", () => {
+                        item.quantity++;
+                        localStorage.setItem("cart", JSON.stringify(cartItems));
+                        updateUI();
+                    });
+
+                    div.querySelector(".decrease").addEventListener("click", () => {
+                        item.quantity--;
+                        if (item.quantity <= 0) delete cartItems[name];
+                        localStorage.setItem("cart", JSON.stringify(cartItems));
+                        updateUI();
+                    });
+
+                    div.querySelector(".remove").addEventListener("click", () => {
+                        delete cartItems[name];
+                        localStorage.setItem("cart", JSON.stringify(cartItems));
+                        updateUI();
+                    });
+
+                    productsList.appendChild(div);
+                }
+
+                totalPriceDiv.textContent = "Total Price: $" + total;
+                cartBadge.textContent = totalCount;
+            }
+
+            updateUI();
+        });
+        ////////////
+        document.addEventListener("DOMContentLoaded", () => {
+            const productsList = document.getElementById("productsList");
+            const totalPriceDiv = document.getElementById("totalPrice");
+            const cartBadge = document.querySelector(".shopping_card .badge");
+
+            let cartItems = JSON.parse(localStorage.getItem("cart")) || {};
+
+            function updateUI() {
+                productsList.innerHTML = "";
+                let total = 0;
+                let totalCount = 0;
+
+                for (const name in cartItems) {
+                    const item = cartItems[name];
+                    total += item.price * item.quantity;
+                    totalCount += item.quantity;
+
+                    const div = document.createElement("div");
+                    div.className = "product-card";
+                    div.innerHTML = `
+                            <img src="${item.image}" alt="${name}">
+                            <h3>${name}</h3>
+                            <p>Price: $${item.price}</p>
+                            <p>Quantity: ${item.quantity}</p>
+                            <p>Subtotal: $${item.price * item.quantity}</p>
+                            <div class="quantity-control">
+                                <button class="increase">+</button>
+                                <button class="decrease">-</button>
+                                <button class="remove">Remove from Cart</button>
+                            </div>
+                        `;
+
+
+                    div.querySelector(".increase").addEventListener("click", () => {
+                        item.quantity++;
+                        cartItems[name] = item;
+                        localStorage.setItem("cart", JSON.stringify(cartItems));
+                        updateUI();
+                    });
+
+
+                    div.querySelector(".decrease").addEventListener("click", () => {
+                        item.quantity--;
+                        if (item.quantity <= 0) delete cartItems[name];
+                        localStorage.setItem("cart", JSON.stringify(cartItems));
+                        updateUI();
+                    });
+
+
+                    div.querySelector(".remove").addEventListener("click", () => {
+                        delete cartItems[name];
+                        localStorage.setItem("cart", JSON.stringify(cartItems));
+                        updateUI();
+                    });
+
+                    productsList.appendChild(div);
+                }
+
+                totalPriceDiv.textContent = "Total Price: $" + total;
+                cartBadge.textContent = totalCount;
+            }
+
+            updateUI();
+        });
+
+        //////////////////
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const favoritesList = document.getElementById("favoritesList");
+
+            
+            let favorites = JSON.parse(localStorage.getItem("favorites")) || {};
+
+            function updateFavoritesUI() {
+                favoritesList.innerHTML = "";
+
+                for (const name in favorites) {
+                    const item = favorites[name];
+
+                    const div = document.createElement("div");
+                    div.className = "fav-card";
+                    div.innerHTML = `
+                <img src="${item.image}" alt="${name}">
+                <div class="fav-name">${name}</div>
+                <div class="fav-price">$${item.price}</div>
+                <button class="remove-fav">&hearts;</button>
+            `;
+
+                    
+                    div.querySelector(".remove-fav").addEventListener("click", () => {
+                        delete favorites[name];
+                        localStorage.setItem("favorites", JSON.stringify(favorites));
+                        updateFavoritesUI();
+                    });
+
+                    favoritesList.appendChild(div);
+                }
+            }
+
+            updateFavoritesUI();
+        });
+
+        
+
+    </script>
+
+</body>
+</html>
